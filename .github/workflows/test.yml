@@ -23,53 +23,49 @@ jobs:
 
       - name: Check secrets are configured
         env:
-          MY_EMAIL: ${{ secrets.MY_EMAIL }}
-          MY_PASSWORD: ${{ secrets.MY_PASSWORD }}
+          MY_APPID: ${{ secrets.MY_APPID }}
+          Mobile_MSG_UserID: ${{ secrets.Mobile_MSG_UserID }}
+          Mobile_MSG_Password: ${{ secrets.Mobile_MSG_Password }}
         run: |
-          if [ -z "$MY_EMAIL" ]; then
-            echo "MY_EMAIL secret is not set!"
+          if [ -z "$MY_APPID" ]; then
+            echo "MY_APPID secret is not set!"
             echo "Go to Settings > Secrets > Actions and add it."
             exit 1
           else
-            echo "MY_EMAIL is configured"
+            echo "MY_APPID is configured"
           fi
-
-          if [ -z "$MY_PASSWORD" ]; then
-            echo "MY_PASSWORD secret is not set!"
+          if [ -z "$Mobile_MSG_UserID" ]; then
+            echo "Mobile_MSG_UserID secret is not set!"
             echo "Go to Settings > Secrets > Actions and add it."
             exit 1
           else
-            echo "MY_PASSWORD is configured"
+            echo "Mobile_MSG_UserID is configured"
           fi
-
+          if [ -z "$Mobile_MSG_Password" ]; then
+            echo "Mobile_MSG_Password secret is not set!"
+            echo "Go to Settings > Secrets > Actions and add it."
+            exit 1
+          else
+            echo "Mobile_MSG_Password is configured"
+          fi
           echo ""
           echo "All secrets are configured!"
 
       - name: Check required files exist
         run: |
           echo "Checking for required files..."
-
           if [ -f "main.py" ]; then
             echo "main.py found"
           else
             echo "main.py not found!"
             exit 1
           fi
-
           if [ -f "requirements.txt" ]; then
             echo "requirements.txt found"
           else
             echo "requirements.txt not found!"
             exit 1
           fi
-
-          if [ -f "birthdays.csv" ]; then
-            echo "birthdays.csv found"
-          else
-            echo "birthdays.csv not found!"
-            exit 1
-          fi
-
           echo ""
           echo "All required files found!"
 
