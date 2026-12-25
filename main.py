@@ -39,7 +39,7 @@ def umbrella_day_check():
     "messages": [
         {
             "to": "0433302972",
-            "message": "It's going to rain today. Remember to bring an umbrella.",
+            "message": "☔️ It's going to rain today. Remember to bring an umbrella.☔️",
             "sender": "61485900177",
             "custom_ref": "tracking001"
         }
