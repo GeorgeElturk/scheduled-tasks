@@ -1,38 +1,73 @@
-# To run and test the code you need to update 4 places:
-# 1. Change MY_EMAIL/MY_PASSWORD to your own details.
-# 2. Go to your email provider and make it allow less secure apps.
-# 3. Update the SMTP ADDRESS to match your email provider.
-# 4. Update birthdays.csv to contain today's month and day.
-# See the solution video in the 100 Days of Python Course for explainations.
-
-
-from datetime import datetime
-import pandas
-import random
-import smtplib
+import requests
+# from twilio.rest import Client
+from requests.auth import HTTPBasicAuth
 import os
 
-# import os and use it to get the Github repository secrets
-MY_EMAIL = os.environ.get("MY_EMAIL")
-MY_PASSWORD = os.environ.get("MY_PASSWORD")
+MY_LAT = -33.701721
+MY_LNG = 150.923935
+MY_APPID = os.environ.get("MY_APPID")
+user_id = os.environ.get("Mobile_MSG_UserID")
+password = os.environ.get("Mobile_MSG_Password")
 
-today = datetime.now()
-today_tuple = (today.month, today.day)
+parameters = {
+   "lat": MY_LAT,
+   "lon": MY_LNG,
+   "appid": MY_APPID,
+   "cnt": 4,
+    
+}
 
-data = pandas.read_csv("birthdays.csv")
-birthdays_dict = {(data_row["month"], data_row["day"])                  : data_row for (index, data_row) in data.iterrows()}
-if today_tuple in birthdays_dict:
-    birthday_person = birthdays_dict[today_tuple]
-    file_path = f"letter_templates/letter_{random.randint(1, 3)}.txt"
-    with open(file_path) as letter_file:
-        contents = letter_file.read()
-        contents = contents.replace("[NAME]", birthday_person["name"])
+response = requests.get(url = "https://api.openweathermap.org/data/2.5/forecast", params = parameters)
+#response = requests.get("https://api.openweathermap.org/data/2.5/forecast?lat=-33.701721&lon=150.923935&appid=29b91d343991fd957e8090b4af5edea2")
 
-    with smtplib.SMTP("YOUR EMAIL PROVIDER SMTP SERVER ADDRESS") as connection:
-        connection.starttls()
-        connection.login(MY_EMAIL, MY_PASSWORD)
-        connection.sendmail(
-            from_addr=MY_EMAIL,
-            to_addrs=birthday_person["email"],
-            msg=f"Subject:Happy Birthday!\n\n{contents}"
-        )
+response.raise_for_status()
+#print(response.status_code)
+
+
+will_rain = False
+def umbrella_day_check():
+   for day in range(parameters["cnt"]):
+      # print(response.json()["list"][day]["dt_txt"])
+      if response.json()["list"][day]["weather"][0]["id"] < 700:
+         will_rain = True #if it rains at least once in the next 12 hours, then bring an umbrella. 
+         #print("Take an umbrella")
+      # else:
+      #    print("Take a hat")
+   if will_rain:
+      data1 = {
+    "enable_unicode": True,
+    "messages": [
+        {
+            "to": "0433302972",
+            "message": "It's going to rain tomorrow. Remember to bring an umbrella. I guess we are also going to have lunch at Parramatta Leagues Club ☔️ Go the Eels!!",
+            "sender": "61485900177",
+            "custom_ref": "tracking001"
+        }
+        
+      ]
+   }  
+   response1 = requests.post('https://api.mobilemessage.com.au/v1/messages',
+                         json=data1, auth=HTTPBasicAuth(user_id, password))
+   print(response1.json())
+
+
+
+
+#       client = Client(api_key, api_secret, account_sid) # print("Bring an umbrella")
+#       message = client.messages.create(
+#       body="It's going to rain today. Remember to bring an umbrella ☔️",
+#       from_="+17372508034",
+#       to="+61433302972",
+# )
+#       print(message.status)
+
+
+
+umbrella_day_check()
+
+
+
+
+# print(weather_data)
+
+
