@@ -2,18 +2,8 @@ name: Daily Script
 
 on:
   schedule:
-    # ╔═══════════════════════════════════════════════════════════════╗
-    # ║  CHANGE THE LINE BELOW to set when your script runs          ║
-    # ║                                                                ║
-    # ║  Format:  'MINUTE HOUR * * *'                                  ║
-    # ║                                                                ║
-    # ║  Examples:                                                     ║
-    # ║    '0 9 * * *'   = 9:00 AM UTC daily                          ║
-    # ║    '30 14 * * *' = 2:30 PM UTC daily                          ║
-    # ║    '0 0 * * *'   = Midnight UTC daily                         ║
-    # ║                                                                ║
-    # ║  Use https://time.is/UTC to find your local time in UTC       ║
-    # ╚═══════════════════════════════════════════════════════════════╝
+    # 20:00 UTC = 7:00 AM Sydney (AEDT)
+    # Change to '0 21 * * *' when daylight saving ends
     - cron: '0 20 * * *'
 
   # This adds a "Run workflow" button so you can test manually
@@ -39,8 +29,7 @@ jobs:
 
       - name: Run script
         env:
-          # Your secrets are available as environment variables
-          # Add more secrets in Settings > Secrets > Actions
-          MY_EMAIL: ${{ secrets.MY_EMAIL }}
-          MY_PASSWORD: ${{ secrets.MY_PASSWORD }}
+          MY_APPID: ${{ secrets.MY_APPID }}
+          Mobile_MSG_UserID: ${{ secrets.Mobile_MSG_UserID }}
+          Mobile_MSG_Password: ${{ secrets.Mobile_MSG_Password }}
         run: python main.py
